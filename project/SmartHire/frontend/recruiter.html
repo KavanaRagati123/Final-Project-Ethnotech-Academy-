@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recruiter Portal | SmartHire</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="js/auth.js"></script>
+    <script>checkAuth('RECRUITER');</script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar glass">
+            <h2 style="margin-bottom: 0.5rem;">SmartHire</h2>
+            <p style="font-size: 0.8rem; margin-bottom: 2rem;">Recruiter Portal</p>
+            
+            <nav class="nav-links">
+                <a href="#" class="nav-item active" id="nav-post" onclick="switchView('post')">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Post New Job</span>
+                </a>
+                <a href="#" class="nav-item" id="nav-applicants" onclick="switchView('applicants')">
+                    <i class="fas fa-users"></i>
+                    <span>View Applicants</span>
+                </a>
+                <a href="#" class="nav-item" id="nav-notifications" onclick="toggleNotifications()">
+                    <i class="fas fa-bell"></i>
+                    <span>Notifications</span>
+                </a>
+                <a href="#" class="nav-item" style="margin-top: auto; color: #ff4444;" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Sign Out</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header style="margin-bottom: 3rem;">
+                <h1 class="animate-in" id="main-title">Recruiter Dashboard</h1>
+                <p class="animate-in" id="main-subtitle" style="animation-delay: 0.1s;">Connect with the best talent from our campus.</p>
+            </header>
+
+            <!-- Section: Post Job -->
+            <div id="section-post" class="view-section">
+                <div class="grid">
+                    <section class="glass card animate-in" style="animation-delay: 0.2s; grid-column: 1 / span 2;">
+                        <h2>Post a New Opportunity</h2>
+                        <p style="margin-bottom: 2rem;">Fill in the details to list a new job opening for students.</p>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                            <div class="input-group">
+                                <label style="display: block; margin-bottom: 0.5rem; color: var(--primary);">Company Name</label>
+                                <input type="text" id="company" placeholder="e.g. Google, Microsoft">
+                            </div>
+                            <div class="input-group">
+                                <label style="display: block; margin-bottom: 0.5rem; color: var(--primary);">Job Role</label>
+                                <input type="text" id="role" placeholder="e.g. Software Engineer">
+                            </div>
+                            <div class="input-group">
+                                <label style="display: block; margin-bottom: 0.5rem; color: var(--primary);">Minimum CGPA</label>
+                                <input type="number" step="0.1" id="cgpa" placeholder="e.g. 7.5">
+                            </div>
+                            <div style="display: flex; align-items: flex-end; padding-bottom: 1.5rem;">
+                                <button class="btn btn-primary" style="width: 100%; height: 50px;" onclick="postJob()">List Job Opening</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="glass card animate-in" style="animation-delay: 0.3s;">
+                        <h3 style="color: var(--primary); margin-bottom: 1rem;">Active Posts</h3>
+                        <div style="font-size: 3rem; font-weight: 700;">--</div>
+                        <p>Jobs currently live</p>
+                    </section>
+                </div>
+            </div>
+
+            <!-- Section: Manage Applicants -->
+            <section id="section-applicants" class="view-section" style="display: none;">
+                <div class="glass card animate-in">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem;">
+                        <h2>Recent Applicants</h2>
+                        <button class="btn btn-primary" onclick="switchView('chat')" style="font-size:0.7rem;"><i class="fas fa-comments"></i> Open Group Chat</button>
+                    </div>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="text-align: left; color: var(--text-dim); border-bottom: 1px solid var(--glass-border);">
+                                <th style="padding: 1rem;">Student</th>
+                                <th style="padding: 1rem;">Role</th>
+                                <th style="padding: 1rem;">Status</th>
+                                <th style="padding: 1rem;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="applicants-table">
+                            <!-- Table rows injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Section: Chat Simulation -->
+            <section id="section-chat" class="view-section" style="display: none;">
+                <div class="glass card animate-in" style="max-width: 800px; margin: 0 auto;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 2rem;">
+                        <h2>Candidate Communication</h2>
+                        <span class="badge badge-success">Online</span>
+                    </div>
+                    
+                    <div class="chat-container">
+                        <div id="chat-messages" class="chat-messages glass">
+                            <div class="message received">
+                                <strong>System:</strong> Welcome to the Recruitment Chat. Start messaging candidates here.
+                            </div>
+                        </div>
+                        <div class="chat-input-area">
+                            <input type="text" id="chat-input" placeholder="Type a message to candidates..." onkeypress="if(event.key === 'Enter') sendChatMessage()">
+                            <button class="btn btn-primary" onclick="sendChatMessage()"><i class="fas fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        <!-- Shared Toast Container -->
+        <div id="toast-container" class="toast-container"></div>
+    </div>
+
+    <div id="notif-panel" class="notif-panel glass">
+        <div class="notif-header">
+            <h3>Role: Recruiter</h3>
+            <button class="btn" onclick="toggleNotifications()" style="padding: 0.5rem; background: transparent;"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="notif-list" class="notif-list">
+            <!-- Notifications injected here -->
+        </div>
+    </div>
+
+    <script src="js/notifications.js"></script>
+    <script src="js/recruiter.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            initNotifications('recruiter');
+        });
+    </script>
+</body>
+</html>
